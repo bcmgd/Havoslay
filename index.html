@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>哈福杀</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;
+  font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+  user-select:none;overflow:hidden;
+}
+.game{
+  width:100%;height:100%;
+  background:linear-gradient(160deg,#faf5e8,#f0e8d8 50%,#e8ddd0);
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+}
+.pts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.pt{
+  position:absolute;width:4px;height:4px;
+  background:radial-gradient(circle,rgba(200,170,100,0.25),transparent);
+  border-radius:50%;animation:fl linear infinite;
+}
+@keyframes fl{
+  0%{transform:translateY(0)scale(1);opacity:0}
+  15%{opacity:0.4}
+  85%{opacity:0.15}
+  100%{transform:translateY(-450px)scale(0.2);opacity:0}
+}
+
+/* ===== 选人阶段 ===== */
+.hd{text-align:center;padding:16px 0 6px;z-index:10;position:relative;flex-shrink:0}
+.hd .t{font-size:32px;font-weight:900;letter-spacing:10px;color:#5a3e1a;padding:0 22px;position:relative}
+.hd .t::before{content:'◇';position:absolute;left:-4px;top:50%;transform:translateY(-50%);font-size:12px;color:#b8963a}
+.hd .t::after{content:'◇';position:absolute;right:-4px;top:50%;transform:translateY(-50%);font-size:12px;color:#b8963a}
+.hd .st{color:#9a8a6a;font-size:12px;letter-spacing:5px;margin-top:1px;font-weight:500}
+.hd .dv{width:40%;height:1px;margin:4px auto 0;background:linear-gradient(90deg,transparent,rgba(180,150,80,0.15),transparent)}
+
+.ar{flex:1;display:flex;align-items:center;justify-content:center;position:relative;z-index:10;padding:0 20px}
+.sd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sd-l{padding-right:50px}
+.sd-r{padding-left:50px}
+.sl{font-size:13px;font-weight:700;letter-spacing:3px;padding:3px 18px;border-radius:14px;margin-bottom:8px}
+.sd-l .sl{color:#3a7ec8;background:rgba(58,126,200,0.06);border:1px solid rgba(58,126,200,0.12)}
+.sd-r .sl{color:#c83a3a;background:rgba(200,58,58,0.06);border:1px solid rgba(200,58,58,0.12)}
+.cs{width:170px;height:230px;position:relative}
+.cd{width:100%;height:100%;border-radius:10px;position:relative}
+.cb{
+  width:100%;height:100%;border-radius:10px;
+  background:linear-gradient(145deg,#3a3450,#2e2844 50%,#25203a);
+  border:2px solid #4a4460;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.cb::before{content:'';position:absolute;inset:10px;border:1px solid rgba(120,110,150,0.2);border-radius:6px}
+.cb .qm{font-size:40px;color:#9a8ab8;font-weight:300;position:relative}
+.cb .qm::after{content:'⚔';display:block;font-size:13px;color:#6a5e80;margin-top:2px;text-align:center}
+.cb .br{position:absolute;bottom:10px;font-size:10px;color:#5a4e70;letter-spacing:3px}
+.cf{
+  width:100%;height:100%;border-radius:10px;
+  background:linear-gradient(160deg,#faf3e2,#f0e8d0 50%,#e6d8b8);
+  border:2px solid #d0c0a0;
+  display:none;flex-direction:column;align-items:center;
+  overflow:hidden;
+}
+.cf.show{display:flex}
+.cf .iw{width:100%;height:135px;display:flex;align-items:center;justify-content:center;margin-top:5px;flex-shrink:0}
+.cf .iw img{width:115px;height:115px;object-fit:cover;border-radius:50%;border:3px solid #c8b890}
+.cf .nb{width:calc(100% - 10px);flex-shrink:0;background:linear-gradient(135deg,#7a1a1a,#9a2020);border-radius:5px;padding:4px 0;text-align:center;margin:2px auto 0}
+.cf .nb span{font-size:15px;font-weight:700;color:#f5e6d0;letter-spacing:2px}
+.cf .tt{font-size:11px;color:#887a62;margin-top:1px;flex-shrink:0;font-weight:600}
+.cf .hp{display:flex;align-items:center;gap:3px;margin-top:auto;margin-bottom:4px;flex-shrink:0}
+.cf .hp .lb{font-size:10px;color:#7a6a50;margin-right:4px;font-weight:600}
+.ht{font-size:12px}.ht.f{color:#d42020}.ht.e{color:#c8b898}
+.si{
+  font-size:11px;color:#7a6e58;text-align:left;line-height:1.5;
+  margin-top:5px;padding:4px 10px;
+  background:rgba(160,140,110,0.06);border-radius:5px;
+  max-width:230px;height:65px;overflow-y:auto;
+}
+.si .tg{color:#b8963a;margin-right:3px;font-weight:600}
+.vsa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;display:flex;flex-direction:column;align-items:center}
+.vsc{width:46px;height:46px;border-radius:50%;background:rgba(60,50,80,0.88);border:2px solid rgba(180,150,80,0.25);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#c8a030;letter-spacing:1px}
+.ft{text-align:center;padding:8px 0 14px;z-index:10;flex-shrink:0}
+.btn{display:inline-block;padding:7px 36px;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:4px;cursor:pointer;border:none;outline:none;font-family:inherit;transition:all 0.2s}
+.btn:active{transform:scale(0.95)}
+.btn:disabled{opacity:0.45;pointer-events:none}
+.b1{background:linear-gradient(135deg,#d4a030,#e8b840 50%,#c89020);color:#2a1e08;box-shadow:0 3px 12px rgba(200,160,48,0.2)}
+.b1:hover{box-shadow:0 5px 20px rgba(200,160,48,0.3);transform:translateY(-1px)}
+.b2{background:linear-gradient(135deg,#2a7a46,#389a56 50%,#1e6a3a);color:#fff;box-shadow:0 3px 12px rgba(40,140,70,0.15)}
+.b2:hover{box-shadow:0 5px 20px rgba(40,140,70,0.25);transform:translateY(-1px)}
+.htip{display:block;font-size:10px;color:#9a8a7a;letter-spacing:1px;margin-top:4px}
+.hid{display:none!important}
+
+/* ===== 战斗阶段 ===== */
+.b-top{
+  display:flex;align-items:center;gap:10px;padding:12px 10px 10px;flex-shrink:0;
+}
+.mini-card{width:62px;height:86px;flex-shrink:0;border-radius:6px;overflow:hidden;border:1px solid #c0b090}
+.mini-card img{width:100%;height:100%;object-fit:cover}
+.b-info{display:flex;flex-direction:column;gap:1px}
+.b-info .nm{font-size:14px;font-weight:700;color:#5a3a2a;letter-spacing:1px}
+.b-info .ttl{font-size:10px;color:#8a7a62;font-weight:500}
+.b-hp{display:flex;gap:2px;align-items:center;font-size:13px}
+.b-hp .hf{color:#d42020}.b-hp .he{color:#d0c0a8}
+/* 中央战场 */
+.b-center{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:0;position:relative;padding:10px 0;z-index:1;
+}
+.bc-hint{font-size:14px;color:#7a6a52;letter-spacing:2px;margin-top:5px;opacity:0;transition:opacity 0.3s;font-weight:500}
+.bc-hint.show{opacity:1}
+.bc-card{
+  font-size:64px;opacity:0;transform:scale(0.3);
+  transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  line-height:1;
+}
+.bc-card.show{opacity:1;transform:scale(1)}
+.bc-label{
+  font-size:17px;font-weight:700;color:#5a3e1a;letter-spacing:3px;
+  opacity:0;transform:translateY(-6px);transition:all 0.25s 0.12s;
+}
+.bc-label.show{opacity:1;transform:translateY(0)}
+.bc-arrow{
+  font-size:22px;color:#b8963a;margin:3px 0 0;opacity:0;
+  transition:opacity 0.2s 0.16s;
+}
+.bc-arrow.show{opacity:1}
+.bc-result{
+  font-size:28px;font-weight:900;opacity:0;
+  transform:scale(0.5);transition:all 0.3s 0.2s;margin-top:3px;
+}
+.bc-result.show{opacity:1;transform:scale(1)}
+.bc-result.dmg{color:#d42020;text-shadow:0 0 12px rgba(212,32,32,0.3)}
+.bc-result.heal{color:#2a8a4a;text-shadow:0 0 12px rgba(42,138,74,0.3)}
+.bc-result.def{color:#3a7ec8;text-shadow:0 0 12px rgba(58,126,200,0.3)}
+.bc-deck{
+  position:absolute;bottom:4px;right:8px;
+  font-size:11px;color:#9a8a72;letter-spacing:1px;
+  font-weight:600;background:rgba(160,140,110,0.08);
+  padding:2px 10px;border-radius:10px;
+}
+/* 隐藏的战斗日志（仅供JS记录） */
+.b-log{flex:1;overflow-y:auto;padding:3px 12px;background:rgba(160,140,110,0.04);border-radius:6px;border:1px solid rgba(160,140,110,0.08);font-size:12px;line-height:1.5}
+.b-log .m{padding:1px 0;color:#5a4a3a;border-bottom:1px solid rgba(0,0,0,0.015)}
+.b-log .m.ai{color:#c83a3a}
+.b-log .m.me{color:#3a7ec8}
+.b-log .m.sys{color:#8a7a62;font-style:italic}
+.b-log .m.dmg{color:#d42020;font-weight:600}
+.b-log .m.heal{color:#2a8a4a;font-weight:600}
+.weapon-slot{flex-shrink:0;width:60px;height:86px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;transition:all 0.15s;position:relative;border:2px dashed rgba(180,150,80,0.3);background:rgba(200,170,100,0.04);color:#9a8a72}
+.weapon-slot.equipped{border:2px solid #c8a030;background:linear-gradient(135deg,#e0d0c8,#d0c0b0);color:#6a4a2a;cursor:pointer}
+.weapon-slot.equipped:hover{transform:translateY(-8px);box-shadow:0 5px 16px rgba(0,0,0,0.08);border-color:#d42020}
+.weapon-slot .cl{font-size:8px;position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:inherit;opacity:0.7;letter-spacing:1px;white-space:nowrap}
+.weapon-slot .htp{font-size:8px;position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:#9a8a72;letter-spacing:1px;white-space:nowrap}
+.b-bottom{
+  display:flex;flex-direction:column;gap:8px;padding:12px 14px;flex-shrink:0;
+  background:rgba(58,126,200,0.04);border-radius:10px;
+  border:1px solid rgba(58,126,200,0.08);
+}
+.b-row1{display:flex;align-items:center;gap:14px}
+.b-status{margin-left:auto;font-size:12px;font-weight:600;letter-spacing:1px;color:#3a7ec8}
+.b-status.rage{color:#d42020;font-size:13px}
+.hand{display:flex;gap:6px;flex-wrap:wrap;min-height:80px;padding:4px 0}
+.hcard{
+  width:60px;height:86px;border-radius:6px;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:700;transition:all 0.15s;position:relative;
+  border:2px solid rgba(0,0,0,0.06);
+}
+.hcard:hover{transform:translateY(-8px);box-shadow:0 5px 16px rgba(0,0,0,0.08)}
+.hcard:active{transform:translateY(-4px) scale(0.95)}
+.hcard.sha{background:linear-gradient(135deg,#f0d0c0,#e8b8a0);color:#8a2a1a;border-color:#d8b0a0}
+.hcard.shan{background:linear-gradient(135deg,#c0d8f0,#a8c0e8);color:#1a4a7a;border-color:#a0b8d8}
+.hcard.tao{background:linear-gradient(135deg,#d0f0d0,#b8e0b8);color:#2a6a3a;border-color:#a0c8a0}
+.hcard.dtx{background:linear-gradient(135deg,#e0d0c8,#d0c0b0);color:#6a4a2a;border-color:#c0a888}
+.hcard .cl{font-size:8px;position:absolute;bottom:3px;left:50%;transform:translateX(-50%);color:inherit;opacity:0.7;letter-spacing:1px;white-space:nowrap}
+.ai-back{
+  width:40px;height:58px;border-radius:4px;flex-shrink:0;
+  background:linear-gradient(145deg,#4a4460,#3a3450);
+  border:1px solid #5a5470;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#6a5e80;font-weight:300;
+}
+.b-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-top:4px}
+.b-actions .btn{padding:5px 18px;font-size:12px;letter-spacing:2px}
+/* 卡牌入场动画 */
+@keyframes ci{from{opacity:0;transform:translateY(-16px)scale(0.8)}to{opacity:1;transform:translateY(0)scale(1)}}
+.hcard.ai{animation:ci 0.2s ease-out both}
+/* 弹窗 */
+.overlay{
+  position:absolute;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);
+}
+.overlay .bx{
+  background:rgba(255,250,235,0.95);border-radius:16px;padding:36px 52px;
+  text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  border:1px solid rgba(180,150,80,0.15);
+}
+.overlay .bx h2{font-size:32px;letter-spacing:6px;margin-bottom:10px}
+.overlay .bx .wn{color:#c8a030}
+.overlay .bx .ls{color:#c83a3a}
+.overlay .bx p{font-size:14px;color:#7a6a5a;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<div class="game" id="app">
+  <div class="pts" id="pts"></div>
+
+  <!-- ===== 主标题界面 ===== -->
+  <div id="titleScreen" style="display:flex;flex-direction:column;flex:1;align-items:center;justify-content:center;z-index:10;gap:24px">
+    <div style="text-align:center">
+      <div style="font-size:56px;font-weight:900;letter-spacing:14px;color:#5a3e1a">哈 福 杀</div>
+      <div style="font-size:14px;color:#9a8a72;letter-spacing:8px;margin-top:6px">— 战 术 卡 牌 —</div>
+    </div>
+    <div style="display:flex;gap:16px">
+      <button class="btn b2" onclick="showSelectPhase()" style="padding:12px 44px;font-size:16px">单 人 游 戏</button>
+      <button class="btn b1" onclick="titleMultiplayer()" style="padding:12px 44px;font-size:16px">多 人 游 戏</button>
+    </div>
+    <div style="font-size:10px;color:#b0a090;letter-spacing:3px;margin-top:12px">— 点 击「开始游戏」抽 选 角 色 —</div>
+  </div>
+
+  <!-- ===== 选人阶段 ===== -->
+  <div id="selectPhase" style="display:none;flex-direction:column;flex:1;z-index:10">
+    <div class="hd">
+      <div class="t">哈 福 杀</div>
+      <div class="st">— 角 色 抽 选 —</div>
+      <div class="dv"></div>
+      <div id="mpBackBtn" style="display:none;position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:600;color:#7a6a52;cursor:pointer;z-index:15;padding:4px 10px;border-radius:6px;opacity:0.65" onclick="backToTitle()">←</div>
+    </div>
+    <div class="ar">
+      <div class="sd sd-l">
+        <div class="sl">✦ 我 方</div>
+        <div class="cs"><div class="cd" id="c1">
+          <div class="cb" id="b1"><div class="qm">?</div><div class="br">哈 福 杀</div></div>
+          <div class="cf" id="f1">
+            <div class="iw"><img id="i1" src="" alt=""></div>
+            <div class="nb"><span id="n1"></span></div>
+            <div class="tt" id="t1"></div>
+            <div class="hp" id="h1"><span class="lb">HP</span></div>
+          </div>
+        </div></div>
+        <div class="si" id="s1"></div>
+      </div>
+      <div class="vsa"><div class="vsc">VS</div></div>
+      <div class="sd sd-r">
+        <div class="sl">✦ 对 方</div>
+        <div class="cs"><div class="cd" id="c2">
+          <div class="cb" id="b2"><div class="qm">?</div><div class="br">哈 福 杀</div></div>
+          <div class="cf" id="f2">
+            <div class="iw"><img id="i2" src="" alt=""></div>
+            <div class="nb"><span id="n2"></span></div>
+            <div class="tt" id="t2"></div>
+            <div class="hp" id="h2"><span class="lb">HP</span></div>
+          </div>
+        </div></div>
+        <div class="si" id="s2"></div>
+      </div>
+    </div>
+    <div class="ft">
+      <button class="btn b1" id="btn1" onclick="step1()">我 方 抽 卡</button>
+      <button class="btn b1 hid" id="btn2" onclick="step2()">对 方 抽 卡</button>
+      <button class="btn b2 hid" id="btn3" onclick="startBattle()">进 入 战 斗</button>
+      <button class="btn b1 hid" id="btnNetBack" onclick="netClosePanel()">返 回 单 机</button>
+      <span class="htip" id="htip">点 击 按 钮 抽 卡</span>
+    </div>
+    <!-- 联机面板 -->
+    <div id="onlinePanel" class="hid" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px;z-index:10;gap:18px">
+      <div style="font-size:20px;font-weight:700;color:#5a3e1a;letter-spacing:4px;margin-top:-20px">— 联 机 设 置 —</div>
+      <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap">
+        <label style="font-size:15px;color:#5a3e1a;font-weight:600">昵称</label>
+        <input id="netName" type="text" maxlength="8" placeholder="输入你的昵称"
+               style="width:140px;padding:7px 10px;border:1px solid #c8b890;border-radius:8px;font-size:14px;text-align:center;outline:none">
+        <button class="btn b2" id="btnHost" onclick="netHost()" style="padding:8px 22px;font-size:14px">开 放 房 间</button>
+        <button class="btn b1" id="btnScan" onclick="netScan()" style="padding:8px 22px;font-size:14px">扫 描 房 间</button>
+      </div>
+      <div id="netStatus" style="font-size:13px;color:#8a7a62;min-height:18px">输入昵称后开放房间，或扫描局域网中的房间</div>
+      <div id="netRooms" style="display:flex;flex-direction:column;gap:6px;align-items:center;min-height:30px"></div>
+    </div>
+  </div>
+
+  <!-- ===== 战斗阶段 ===== -->
+  <div id="battlePhase" style="display:none;flex-direction:column;flex:1;padding:4px 8px;z-index:10">
+    <!-- 对手区 -->
+    <div class="b-top">
+      <div class="mini-card"><img id="aiCharImg" src="" alt=""></div>
+      <div class="b-info">
+        <div class="nm" id="aiCharName"></div>
+        <div class="ttl" id="aiCharTitle"></div>
+      </div>
+      <div class="b-hp" id="aiHpDisplay"></div>
+      <div style="display:flex;gap:5px;align-items:flex-start;margin-left:auto">
+        <div class="hand" id="aiHandArea" style="justify-content:flex-end"></div>
+        <div class="weapon-slot" id="aiWeaponDisplay"></div>
+      </div>
+    </div>
+    <!-- 中央战场 -->
+    <div class="b-center" id="battleCenter">
+      <div class="bc-card" id="bcCard"></div>
+      <div class="bc-label" id="bcLabel"></div>
+      <div class="bc-arrow" id="bcArrow">▼</div>
+      <div class="bc-result" id="bcResult"></div>
+      <div class="bc-hint" id="bcHint"></div>
+      <div class="bc-deck" id="deckDisplay">牌堆 30 张</div>
+    </div>
+    <!-- 战斗日志（隐藏，供 JS 记录用） -->
+    <div class="b-log" id="battleLog" style="display:none"></div>
+    <!-- 我方区 -->
+    <div class="b-bottom">
+      <div class="b-row1">
+        <div class="mini-card"><img id="myCharImg" src="" alt=""></div>
+        <div class="b-info">
+          <div class="nm" id="myCharName"></div>
+          <div class="ttl" id="myCharTitle"></div>
+        </div>
+        <div class="b-hp" id="myHpDisplay"></div>
+        <div class="b-status" id="turnStatus">你的回合</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:flex-start">
+        <div class="hand" id="myHand" style="flex:1"></div>
+        <div class="weapon-slot" id="myWeaponDisplay"></div>
+      </div>
+      <div class="b-actions">
+        <button class="btn b2" id="btnEndTurn" onclick="endTurn()">结 束 回 合</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 界面切换 =====
+function showSelectPhase(){
+  document.getElementById('titleScreen').style.display='none';
+  document.getElementById('battlePhase').style.display='none';
+  document.getElementById('selectPhase').style.display='flex';
+  // 恢复抽取区和按钮（可能被多人模式隐藏）
+  const ar=document.querySelector('#selectPhase .ar');
+  if(ar) ar.style.display='';
+  const ft=document.querySelector('#selectPhase .ft');
+  if(ft) ft.style.display='';
+  // 隐藏副标题和分隔线
+  const st=document.querySelector('#selectPhase .st');
+  if(st) st.style.display='none';
+  const dv=document.querySelector('#selectPhase .dv');
+  if(dv) dv.style.display='none';
+  document.getElementById('mpBackBtn').style.display='block';
+  resetSelectButtons();
+}
+function titleMultiplayer(){
+  document.getElementById('titleScreen').style.display='none';
+  document.getElementById('battlePhase').style.display='none';
+  const sel=document.getElementById('selectPhase');
+  sel.style.display='flex';
+  // 多人模式：隐藏抽卡区/按钮/副标题，只显示联机面板
+  const ar=document.querySelector('#selectPhase .ar');
+  if(ar) ar.style.display='none';
+  const ft=document.querySelector('#selectPhase .ft');
+  if(ft) ft.style.display='none';
+  const st=document.querySelector('#selectPhase .st');
+  if(st) st.style.display='none';
+  const dv=document.querySelector('#selectPhase .dv');
+  if(dv) dv.style.display='none';
+  document.getElementById('onlinePanel').classList.remove('hid');
+  document.getElementById('mpBackBtn').style.display='block';
+  // 如果之前在开放中，恢复按钮状态
+  if(netHosting){
+    document.getElementById('btnHost').textContent='取 消 开 放';
+    document.getElementById('btnHost').className='btn b1';
+    document.getElementById('btnScan').disabled=true;
+  }
+}
+function backToTitle(){
+  document.getElementById('selectPhase').style.display='none';
+  document.getElementById('battlePhase').style.display='none';
+  document.getElementById('titleScreen').style.display='flex';
+  // 恢复被隐藏的视觉元素
+  const ar=document.querySelector('#selectPhase .ar');
+  if(ar) ar.style.display='';
+  const ft=document.querySelector('#selectPhase .ft');
+  if(ft) ft.style.display='';
+  const st=document.querySelector('#selectPhase .st');
+  if(st) st.style.display='';
+  const dv=document.querySelector('#selectPhase .dv');
+  if(dv) dv.style.display='';
+  document.getElementById('onlinePanel').classList.add('hid');
+  document.getElementById('mpBackBtn').style.display='none';
+  document.getElementById('netRooms').innerHTML='';
+  // 开放中：保留后台，不重置按钮状态
+  if(netHosting){
+    // 保持后台监听，按钮状态保留不变
+  }else{
+    document.getElementById('netStatus').textContent='输入昵称后开放房间，或扫描局域网中的房间';
+    document.getElementById('btnHost').disabled=false;
+    document.getElementById('btnHost').textContent='开 放 房 间';
+    document.getElementById('btnHost').className='btn b2';
+    document.getElementById('btnScan').disabled=false;
+    try{py()&&py().close()}catch(e){}
+  }
+}
+function resetSelectButtons(){
+  document.getElementById('btn1').classList.remove('hid');
+  document.getElementById('btn2').classList.add('hid');
+  document.getElementById('btn3').classList.add('hid');
+  if(document.getElementById('btnNetBack')) document.getElementById('btnNetBack').classList.add('hid');
+  document.getElementById('onlinePanel').classList.add('hid');
+  document.getElementById('htip').textContent='点 击 按 钮 抽 卡';
+}
+
+// ===== 角色数据 =====
+const CHARS = [
+  {name:'Bob',      file:'img/bob.png',      title:'坐骑成精', hp:4, skills:['狂牛：使用【桃】时可选择回血或激活狂牛（不回血，下回合无限出【杀】）']},
+  {name:'同桌',     file:'img/david.png',   title:'四维生物', hp:4, skills:['四维胜利：若你手中有四张【闪】，直接赢下比赛']},
+  {name:'来福',     file:'img/life.png',    title:'双角羁绊', hp:4, skills:['诗人：当对手使用【桃】时，你有30%概率夺走其【桃】，对手不加血量。']},
+];
+
+// ===== 全局状态 =====
+let pool = [];
+let myChar = null, aiChar = null;
+let myHp = 0, myMaxHp = 0, aiHp = 0, aiMaxHp = 0;
+let myHand = [], aiHand = [];
+let deck = [];
+let discardPile = []; // 弃牌区
+let isMyTurn = true;
+let gameOver = false;
+let turnCount = 0;
+let animSeq = 0; // 动画序列号
+let usedShaThisTurn = false;
+let bobRageMode = false;      // 玩家 Bob 已激活狂牛（下回合生效）
+let ragingThisTurn = false;   // 玩家 Bob 本回合无限杀生效中
+let aiBobRageMode = false;    // AI Bob 已激活狂牛（下回合生效）
+let aiRagingThisTurn = false; // AI Bob 本回合无限杀生效中
+let myWeapon = null;
+let aiWeapon = null;
+
+// ===== 牌堆 =====
+const CARD_TYPES = ['sha','sha','sha','sha','sha','sha','sha','sha','sha','sha','sha','sha','sha','sha',
+                     'shan','shan','shan','shan','shan','shan','shan','shan',
+                     'tao','tao','tao','tao','tao','tao','tao',
+                     'dtx'];
+const CARD_NAMES = {sha:'杀', shan:'闪', tao:'桃', dtx:'毒拖鞋'};
+const CARD_EMOJI = {sha:'⚔', shan:'🛡', tao:'🍑', dtx:'🩴'};
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function initDeck(){deck=shuffle([...CARD_TYPES]);discardPile=[];updateDeckDisplay()}
+function drawCards(n){
+  let d=[];
+  for(let i=0;i<n;i++){
+    if(deck.length===0){
+      if(discardPile.length===0) break;
+      deck=shuffle(discardPile);
+      discardPile=[];
+      addLog('牌堆已空，从弃牌区重新洗牌','sys');
+    }
+    d.push(deck.pop());
+  }
+  updateDeckDisplay();
+  return d;
+}
+function discardCards(cards){discardPile.push(...cards)}
+
+function updateWeaponDisplay(){
+  const m=document.getElementById('myWeaponDisplay');
+  const a=document.getElementById('aiWeaponDisplay');
+  if(myWeapon){
+    m.className='weapon-slot equipped';
+    m.innerHTML='🩴<div class="cl">装备</div>';
+    m.onclick=()=>{
+      myHand.push('dtx');fullRenderHand();
+      myWeapon=null;updateWeaponDisplay();
+      addLog('你卸下了【毒拖鞋】','me');
+      showCenterHint('🩴 毒拖鞋已卸下');
+    };
+  }else{
+    m.className='weapon-slot';
+    m.innerHTML='+<div class="htp">武器</div>';
+    m.onclick=null;
+  }
+  if(aiWeapon){
+    a.className='weapon-slot equipped';
+    a.innerHTML='🩴<div class="cl">装备</div>';
+    a.onclick=null;
+  }else{
+    a.className='weapon-slot';
+    a.innerHTML='+<div class="htp">武器</div>';
+  }
+}
+function updateDeckDisplay(){
+  const el=document.getElementById('deckDisplay');
+  if(el) el.textContent='牌堆 '+deck.length+' 张';
+}
+
+// ===== 选人 =====
+function showCard(side,ch){
+  const s=side;
+  document.getElementById('i'+s).src=ch.file;
+  document.getElementById('n'+s).textContent=ch.name;
+  document.getElementById('t'+s).textContent=ch.title;
+  const hpEl=document.getElementById('h'+s);
+  hpEl.innerHTML='<span class="lb">HP</span>';
+  for(let i=0;i<ch.hp;i++){const h=document.createElement('span');h.className='ht f';h.textContent='♥';hpEl.appendChild(h)}
+  document.getElementById('s'+s).innerHTML=ch.skills.map(x=>'<span class="tg">◆</span>'+x).join('<br>');
+  const img=document.getElementById('i'+s),back=document.getElementById('b'+s),face=document.getElementById('f'+s);
+  back.style.display='flex';face.classList.remove('show');
+  img.onload=()=>{back.style.display='none';face.classList.add('show')};
+  img.src=ch.file;
+}
+function step1(){
+  pool=[...CHARS].sort(()=>Math.random()-0.5);
+  myChar=pool.pop();showCard(1,myChar);
+  document.getElementById('btn1').classList.add('hid');
+  document.getElementById('btn2').classList.remove('hid');
+  document.getElementById('htip').textContent='点 击 让 对 方 抽 卡';
+}
+function step2(){
+  aiChar=pool.pop();showCard(2,aiChar);
+  document.getElementById('btn2').classList.add('hid');
+  document.getElementById('btn3').classList.remove('hid');
+  document.getElementById('htip').textContent='按 回 车 进 入 战 斗';
+}
+
+// ===== 进入战斗 =====
+function startBattle(){
+  document.getElementById('selectPhase').style.display='none';
+  const bp=document.getElementById('battlePhase');
+  bp.style.display='flex';
+
+  myHp=myMaxHp=myChar.hp; aiHp=aiMaxHp=aiChar.hp;
+  isMyTurn=true; gameOver=false; turnCount=0;
+  myHand=[]; aiHand=[]; myWeapon=null; aiWeapon=null;
+  bobRageMode=false; ragingThisTurn=false; aiBobRageMode=false; aiRagingThisTurn=false;
+
+  document.getElementById('aiCharImg').src=aiChar.file;
+  document.getElementById('aiCharName').textContent=aiChar.name;
+  document.getElementById('aiCharTitle').textContent=aiChar.title;
+  document.getElementById('myCharImg').src=myChar.file;
+  document.getElementById('myCharName').textContent=myChar.name;
+  document.getElementById('myCharTitle').textContent=myChar.title;
+
+  initDeck();
+  updateHpDisplay();
+  updateWeaponDisplay();
+  document.getElementById('battleLog').innerHTML='';
+
+  addLog('战斗开始！','sys');
+
+  const drawn=drawCards(4);
+  myHand.push(...drawn);
+  aiHand=[...drawCards(4)];
+  updateAiHandDisplay();
+  animateDrawIn();
+}
+
+let animIdx=0;
+function animateDrawIn(){
+  if(animIdx>=myHand.length){
+    animIdx=0;
+    addLog('你抽到了4张起始手牌','me');
+    showCenterHint('点击手牌使用');
+    document.querySelectorAll('#myHand .hcard').forEach(el=>el.classList.remove('ai'));
+    checkTongzhuoWin();
+    return
+  }
+  const tk=animSeq;
+  renderHandPartial(animIdx+1);
+  animIdx++;
+  setTimeout(()=>{
+    if(tk!==animSeq){renderHandPartial(myHand.length);return}
+    animateDrawIn();
+  },250);
+}
+function renderHandPartial(cnt){
+  const c=document.getElementById('myHand');c.innerHTML='';
+  for(let i=0;i<cnt;i++){
+    const t=myHand[i],d=document.createElement('div');
+    d.className='hcard '+t+' ai';d.textContent=CARD_EMOJI[t];
+    const l=document.createElement('div');l.className='cl';l.textContent=CARD_NAMES[t];
+    d.appendChild(l);d.onclick=()=>useCard(i);
+    c.appendChild(d);
+  }
+}
+
+function updateHpDisplay(){
+  const m=document.getElementById('myHpDisplay');m.innerHTML='';
+  for(let i=0;i<myMaxHp;i++){const s=document.createElement('span');s.className=i<myHp?'hf':'he';s.textContent='♥';m.appendChild(s)}
+  const a=document.getElementById('aiHpDisplay');a.innerHTML='';
+  for(let i=0;i<aiMaxHp;i++){const s=document.createElement('span');s.className=i<aiHp?'hf':'he';s.textContent='♥';a.appendChild(s)}
+}
+function updateAiHandDisplay(){
+  const c=document.getElementById('aiHandArea');c.innerHTML='';
+  for(let i=0;i<aiHand.length;i++){const b=document.createElement('div');b.className='ai-back';b.textContent='?';c.appendChild(b)}
+}
+
+function addLog(text,type='sys'){
+  const log=document.getElementById('battleLog'),d=document.createElement('div');
+  d.className='m '+type;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;
+}
+
+// ===== 回合流程 =====
+function drawPhase(){
+  if(gameOver)return;
+  if(isMyTurn){
+    usedShaThisTurn=false;
+    const ts=document.getElementById('turnStatus');
+    if(bobRageMode){bobRageMode=false;ts.textContent='🐂 狂 牛 · 你 的 回 合';ts.style.color='#d42020';ts.className='b-status rage';ragingThisTurn=true}
+    else{ts.textContent='你的回合';ts.style.color='#3a7ec8';ts.className='b-status';ragingThisTurn=false}
+    const drawn=drawCards(2);myHand.push(...drawn);fullRenderHand();
+    addLog('你抽了2张牌','me');
+    showCenterHint('⚔ 你的回合 · 点击手牌出牌');
+  }else{
+    document.getElementById('turnStatus').textContent='对方回合';
+    document.getElementById('turnStatus').style.color='#c83a3a';
+    showCenterHint('等待对方操作...');
+    const drawn=drawCards(2);aiHand.push(...drawn);updateAiHandDisplay();
+    addLog('对方抽了2张牌','ai');
+    checkTongZhuWin();
+    setTimeout(()=>aiTurn(),1000);
+  }
+}
+
+function checkTongzhuWin(){
+  if(gameOver)return;
+  if(myChar.name==='同桌'){
+    const sc=myHand.filter(c=>c==='shan').length;
+    if(sc>=4){
+      addLog('🏆 四维胜利：手牌中有四张【闪】！','sys');
+      showCenterHint('🏆 四维胜利！四张【闪】齐聚！');
+      gameOver=true;
+      setTimeout(()=>showResult(true),3000);
+      return
+    }
+  }
+  if(aiChar.name==='同桌'){
+    const sc=aiHand.filter(c=>c==='shan').length;
+    if(sc>=4){
+      addLog('💀 对方四维胜利：手牌中有四张【闪】！','sys');
+      showCenterHint('💀 对方四维胜利！四张【闪】齐聚！');
+      gameOver=true;
+      setTimeout(()=>showResult(false),3000);
+      return
+    }
+  }
+}
+
+function fullRenderHand(){
+  const c=document.getElementById('myHand');c.innerHTML='';
+  myHand.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='hcard '+t;d.textContent=CARD_EMOJI[t];
+    const l=document.createElement('div');l.className='cl';l.textContent=CARD_NAMES[t];
+    d.appendChild(l);d.onclick=()=>useCard(i);c.appendChild(d);
+  });
+  checkTongzhuWin();
+}
+
+// ===== 中央战场动画 =====
+function showCenterCard(type, side){
+  animSeq++;
+  clearCenter();
+  const card=document.getElementById('bcCard');
+  const label=document.getElementById('bcLabel');
+  const arrow=document.getElementById('bcArrow');
+  card.className='bc-card show';
+  card.textContent=CARD_EMOJI[type];
+  label.className='bc-label show';
+  label.textContent=CARD_NAMES[type];
+  arrow.className='bc-arrow show';
+  arrow.textContent=(side==='me'||side==='guest')?'▼':'▲';
+  return animSeq;
+}
+function showCenterResult(cls, text){
+  const r=document.getElementById('bcResult');
+  r.className='bc-result show '+cls;
+  r.textContent=text;
+}
+function showCenterHint(text){
+  animSeq++;
+  clearCenter();
+  const h=document.getElementById('bcHint');
+  h.textContent=text;h.className='bc-hint show';
+  return animSeq;
+}
+function clearCenter(){
+  document.getElementById('bcCard').className='bc-card';
+  document.getElementById('bcLabel').className='bc-label';
+  document.getElementById('bcArrow').className='bc-arrow';
+  document.getElementById('bcResult').className='bc-result';
+  document.getElementById('bcHint').className='bc-hint';
+}
+
+// ===== 使用卡牌 =====
+function useCard(idx){
+  if(!isMyTurn||gameOver)return;
+  const type=myHand[idx];
+  const cardIdx=idx;
+
+  if(type==='sha'){
+    if(usedShaThisTurn){
+      if(myChar.name==='Bob'&&ragingThisTurn){
+        addLog('🐂 狂牛！无限出杀','me');
+      }else{
+        addLog('每回合只能用一次【杀】','sys');
+        showCenterHint('每回合只能使用一次【杀】');
+        return
+      }
+    }
+    usedShaThisTurn=true;
+    discardCards(myHand.splice(cardIdx,1));fullRenderHand();
+    addLog('你使用了【杀】','me');
+    const tk=showCenterCard('sha','me');
+
+    setTimeout(()=>{
+      if(tk!==animSeq)return;
+      const si=aiHand.indexOf('shan');
+      if(si!==-1 && aiShouldDodge()){
+        discardCards(aiHand.splice(si,1));updateAiHandDisplay();
+        addLog('对方使用了【闪】','ai');
+        showCenterResult('def','对 方 闪 避');
+      }else{
+        aiHp--;
+        addLog('你对对方造成1点伤害！','dmg');
+        showCenterResult('dmg','- 1 伤 害');
+        updateHpDisplay();
+        if(myWeapon==='dtx' && Math.random()<0.15){
+          aiMaxHp--; if(aiHp>aiMaxHp) aiHp=aiMaxHp;
+          addLog('☠ 毒拖鞋生效！对方血量上限-1','dmg');
+          showCenterResult('dmg','☠ 毒拖鞋！血量上限-1');
+          updateHpDisplay();
+        }
+        if(aiHp<=0){gameOver=true;showResult(true);return}
+      }
+      setTimeout(()=>{if(tk!==animSeq)return;clearCenter()},1200);
+    },700);
+
+  }else if(type==='tao'){
+    if(myChar.name==='Bob'){
+      const tk=showCenterCard('tao','me');
+      addLog('Bob 使用【桃】','me');
+      discardCards(myHand.splice(cardIdx,1));fullRenderHand();
+      const canHeal=myHp<myMaxHp;
+      const ov=document.createElement('div');ov.className='overlay';
+      ov.innerHTML='<div class="bx" style="padding:24px 36px"><h3 style="font-size:20px;margin-bottom:16px;color:#5a3e1a">🤔 【桃】使用方式</h3><div style="display:flex;gap:12px;justify-content:center">'+(canHeal?'<button class="btn b2" id="cHeal">❤️ 回血</button>':'')+'<button class="btn b1" id="cRage">🐂 狂牛（下局无限杀）</button></div></div>';
+      document.getElementById('app').appendChild(ov);
+      if(canHeal){
+        document.getElementById('cHeal').onclick=()=>{
+          ov.remove();myHp++;
+          showCenterResult('heal','+ 1 回 复');
+          updateHpDisplay();addLog('Bob 选择回血','me');
+          setTimeout(()=>{if(tk!==animSeq)return;clearCenter()},1000);
+        };
+      }
+      document.getElementById('cRage').onclick=()=>{
+        ov.remove();bobRageMode=true;
+        showCenterResult('heal','🐂 狂 牛 激 活');
+        addLog('Bob 激活狂牛！下局无限出杀','sys');
+        setTimeout(()=>{if(tk!==animSeq)return;clearCenter();showCenterHint('🐂 狂牛已激活！')},1000);
+      };
+      return;
+    }
+    if(myHp<myMaxHp){
+      discardCards(myHand.splice(cardIdx,1));fullRenderHand();
+      const tk=showCenterCard('tao','me');
+      setTimeout(()=>{
+        if(tk!==animSeq)return;
+        if(aiChar.name==='来福'&&Math.random()<0.3){
+          showCenterResult('dmg','诗 人 夺 走 🍮');
+          addLog('来福【诗人】触发！夺走你的【桃】','sys');
+          const ti=discardPile.indexOf('tao');if(ti>-1)discardPile.splice(ti,1);
+          aiHand.push('tao');updateAiHandDisplay();
+          setTimeout(()=>{if(tk!==animSeq)return;clearCenter()},1200);
+        }else{
+          myHp++;
+          addLog('你使用了【桃】，回复1点血量','heal');
+          showCenterResult('heal','+ 1 回 复');
+          updateHpDisplay();
+          setTimeout(()=>{if(tk!==animSeq)return;clearCenter()},1000);
+        }
+      },400);
+    }else{
+      showCenterHint('血量已满，无法使用【桃】');addLog('血量已满，无法使用【桃】','sys')
+    }
+  }else if(type==='shan'){
+    showCenterHint('【闪】只能用于闪避对方的攻击');addLog('【闪】只能用于闪避对方的攻击','sys');
+  }else if(type==='dtx'){
+    if(myWeapon){
+      showCenterHint('已装备武器，无法重复装备');addLog('已装备武器，无法重复装备','sys');
+      return;
+    }
+    myHand.splice(cardIdx,1);fullRenderHand();
+    myWeapon='dtx';
+    const tk=showCenterCard('dtx','me');
+    addLog('你装备了【毒拖鞋】','me');
+    updateWeaponDisplay();
+    setTimeout(()=>{
+      if(tk!==animSeq)return;
+      showCenterResult('def','🩴 毒拖鞋已装备');
+      setTimeout(()=>{if(tk!==animSeq)return;clearCenter()},1000);
+    },400);
+  }
+  checkTongzhuWin();
+}
+
+// ===== AI回合 =====
+function aiTurn(){
+  if(gameOver)return;
+  if(aiBobRageMode){
+    aiBobRageMode=false;
+    aiRagingThisTurn=true;
+    addLog('🐂 对方 Bob 狂牛生效！本回合无限出杀','sys');
+  }
+  aiEatTaos();
+  return;
+}
+function aiShouldDodge(){
+  if(aiChar.name!=='同桌') return true;
+  let prob;
+  if(aiHp===1) prob=100;
+  else if(aiHp===2) prob=80;
+  else if(aiHp===3) prob=50;
+  else prob=40;
+  const hasTao=aiHand.includes('tao');
+  const shanCnt=aiHand.filter(c=>c==='shan').length;
+  if(myChar.name==='来福'&&!hasTao) prob+=15;
+  if(myWeapon==='dtx') prob+=15;
+  if(hasTao) prob-=10;
+  if(shanCnt>=3) prob-=10;
+  if(prob<0)prob=0;
+  if(prob>100)prob=100;
+  return Math.random()*100<prob;
+}
+function aiEatTaos(){
+  if(gameOver)return;
+  if(!(aiHp<aiMaxHp && aiHand.includes('tao'))){
+    aiTurnAction();
+    return;
+  }
+  const idx=aiHand.indexOf('tao');discardCards(aiHand.splice(idx,1));
+  updateAiHandDisplay();
+  const tk=showCenterCard('tao','ai');
+  setTimeout(()=>{
+    if(tk!==animSeq)return;
+    if(myChar.name==='来福'&&Math.random()<0.3){
+      showCenterResult('dmg','诗 人 夺 走 🍑');
+      addLog('来福同学触发！夺走对方的【桃】','sys');
+      const tj=discardPile.indexOf('tao');if(tj>-1)discardPile.splice(tj,1);
+      myHand.push('tao');fullRenderHand();
+      updateHpDisplay();
+    }else if(aiChar.name==='Bob'&&aiHp>=3){
+      aiBobRageMode=true;
+      addLog('对方 Bob 激活狂牛！下回合无限出杀','sys');
+      showCenterResult('rage','🐉 狂 牛 激 活');
+    }else{
+      aiHp++;
+      addLog('对方使用了【桃】回复1点血量','heal');
+      showCenterResult('heal','+ 1 回 复');
+      updateHpDisplay();
+    }
+    setTimeout(()=>{
+      if(tk!==animSeq)return;
+      clearCenter();
+      if(aiChar.name==='Bob'&&aiBobRageMode){
+        aiTurnAction();
+        return;
+      }
+      aiEatTaos();
+    },1000);
+  },500);
+}
+function aiTurnAction(){
+  if(gameOver)return;
+  let delay = 0;
+  if(!aiWeapon && aiHand.includes('dtx')){
+    const idx=aiHand.indexOf('dtx');aiHand.splice(idx,1);updateAiHandDisplay();
+    aiWeapon='dtx';
+    setTimeout(()=>{
+      const tk=showCenterCard('dtx','ai');
+      addLog('对方装备了【毒拖鞋】','ai');
+      updateWeaponDisplay();
+      showCenterResult('def','🛴 毒拖鞋已装备');
+      setTimeout(()=>{if(tk!==animSeq)return;clearCenter()},1000);
+    },delay+400);
+    delay += 1000;
+  }
+  if(aiHand.includes('sha')){
+    const idx=aiHand.indexOf('sha');discardCards(aiHand.splice(idx,1));updateAiHandDisplay();
+    setTimeout(()=>{
+      const tk=showCenterCard('sha','ai');
+      addLog('对方使用了【杀】','ai');
+      clearTimeout();
+      const si=myHand.indexOf('shan');
+      if(si!==-1){
+        const ov=document.createElement('div');ov.className='overlay';
+        ov.innerHTML='<div class="bx" style="padding:20px 30px"><h3 style="font-size:20px;margin-bottom:14px;color:#5a3e1a">⚔ 对方出杀</h3><p style="font-size:14px;color:#7a6a5a;margin-bottom:16px">是否使用【闪】？</p><div style="display:flex;gap:12px;justify-content:center"><button class="btn b2" id="btnDodge">出 闪</button><button class="btn b1" id="btnNoDodge">不 闪</button></div></div>';
+        document.getElementById('app').appendChild(ov);
+        document.getElementById('btnDodge').onclick=()=>{
+          ov.remove();
+          discardCards(myHand.splice(si,1));fullRenderHand();
+          addLog('你使用了【闪】','me');
+          showCenterResult('def','你 闪 避 了');
+          setTimeout(()=>{if(tk!==animSeq)return;clearCenter();aiFinishShaChe()},1000);
+        };
+        document.getElementById('btnNoDodge').onclick=()=>{
+          ov.remove();
+          myHp--;
+          addLog('对方对你造成1点伤害！','dmg');
+          showCenterResult('dmg','- 1 伤 害');
+          updateHpDisplay();
+          if(aiWeapon==='dtx'&&Math.random()<0.15){
+            myMaxHp--;if(myHp>myMaxHp)myHp=myMaxHp;
+            addLog('☠ 毒拖鞋生效！你的血量上限-1','dmg');
+            showCenterResult('dmg','☠ 毒拖鞋！血量上限-1');
+            updateHpDisplay();
+          }
+          if(myHp<=0)gameOver=true;
+          setTimeout(()=>{if(tk!==animSeq)return;clearCenter();aiFinishShaChe()},1000);
+        };
+      }else{
+        myHp--;
+        addLog('对方对你造成1点伤害！','dmg');
+        showCenterResult('dmg','- 1 伤 害');
+        updateHpDisplay();
+        if(aiWeapon==='dtx'&&Math.random()<0.15){
+          myMaxHp--;if(myHp>myMaxHp)myHp=myMaxHp;
+          addLog('☠ 毒拖鞋生效！你的血量上限-1','dmg');
+          showCenterResult('dmg','☠ 毒拖鞋！血量上限-1');
+          updateHpDisplay();
+        }
+        if(myHp<=0)gameOver=true;
+        setTimeout(()=>{if(tk!==animSeq)return;clearCenter();aiFinishShaChe()},1000);
+      }
+    },delay+500);
+    return;
+  }
+  setTimeout(aiTurnEnd, delay+800);
+}
+function aiFinishShaChe(){
+  if(gameOver){showResult(false);return}
+  if(aiRagingThisTurn && aiHand.includes('sha')){
+    aiTurnAction();
+    return;
+  }
+  aiTurnEnd();
+}
+function aiTurnEnd(){
+  if(gameOver)return;
+  aiRagingThisTurn=false;
+  const dump=discardAiOverflow(aiHand,aiHp);
+  if(dump>0) addLog('对方手牌超过血量上限，弃牌至'+aiHp+'张','sys');
+  updateAiHandDisplay();
+  checkTongzhuWin();
+  if(gameOver)return;
+  addLog('对方回合结束','sys');
+  isMyTurn=true;
+  drawPhase();
+}
+
+function discardAiOverflow(hand,hp){
+  if(hand.length<=hp) return 0;
+  const cnt=hand.length-hp;
+  discardCards(hand.splice(hand.length-cnt,cnt));
+  return cnt;
+}
+
+// ===== 手动弃牌 =====
+function showDiscardSelector(need){
+  const ov=document.createElement('div');ov.className='overlay';ov.id='discardOverlay';
+  const bx=document.createElement('div');bx.className='bx';bx.style.cssText='padding:18px 28px';
+  bx.innerHTML='<h3 style="font-size:18px;margin-bottom:10px;color:#5a3e1a">选择弃牌</h3>'+
+    '<p style="font-size:13px;color:#7a6a5a;margin-bottom:10px">请选择 '+need+' 张牌弃掉</p>'+
+    '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px" id="discardCards"></div>'+
+    '<button class="btn b2" id="btnConfirmDiscard" style="opacity:0.4;pointer-events:none">确 认 弃 牌 (0/'+need+')</button>';
+  ov.appendChild(bx);document.getElementById('app').appendChild(ov);
+  const dc=document.getElementById('discardCards');
+  let selected=[];
+  myHand.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='hcard '+t;d.style.cssText='cursor:pointer;width:48px;height:68px;font-size:18px;transition:all 0.15s;flex-direction:column';
+    d.textContent=CARD_EMOJI[t];
+    const l=document.createElement('div');l.className='cl';l.textContent=CARD_NAMES[t];
+    d.appendChild(l);
+    d.onclick=()=>{
+      const si=selected.indexOf(i);
+      if(si>-1){selected.splice(si,1);d.style.border='2px solid rgba(0,0,0,0.06)';d.style.opacity='1'}
+      else if(selected.length<need){selected.push(i);d.style.border='2px solid #d42020';d.style.opacity='0.6'}
+      else return;
+      const btn=document.getElementById('btnConfirmDiscard');
+      btn.textContent='确 认 弃 牌 ('+selected.length+'/'+need+')';
+      btn.style.opacity=selected.length===need?'1':'0.4';
+      btn.style.pointerEvents=selected.length===need?'auto':'none';
+    };
+    dc.appendChild(d);
+  });
+  document.getElementById('btnConfirmDiscard').onclick=()=>{
+    if(selected.length!==need)return;
+    ov.remove();
+    selected.sort((a,b)=>b-a).forEach(i=>discardCards(myHand.splice(i,1)));
+    fullRenderHand();
+    addLog('你弃掉了'+need+'张牌','sys');
+    endTurn(true);
+  };
+}
+
+// ===== 结束回合 =====
+function endTurn(force){
+  if(!isMyTurn||gameOver)return;
+  if(!force && myHand.length > myHp){
+    const need=myHand.length-myHp;
+    showCenterHint('手牌超过上限，需弃 '+need+' 张');
+    const ov=document.createElement('div');ov.className='overlay';
+    ov.innerHTML='<div class="bx" style="padding:20px 30px"><h3 style="font-size:18px;margin-bottom:10px;color:#5a3e1a">手牌超过上限 ('+myHand.length+' > '+myHp+')</h3><p style="font-size:13px;color:#7a6a5a;margin-bottom:14px">需弃 '+need+' 张牌，请选择：</p><div style="display:flex;gap:12px;justify-content:center"><button class="btn b2" id="btnDoDiscard">弃 牌</button><button class="btn b1" id="btnContinuePlay">继 续 出 牌</button></div></div>';
+    document.getElementById('app').appendChild(ov);
+    document.getElementById('btnDoDiscard').onclick=()=>{ov.remove();showDiscardSelector(need)};
+    document.getElementById('btnContinuePlay').onclick=()=>{ov.remove();showCenterHint('继续出牌，记得结束回合')};
+    return;
+  }
+  if(ragingThisTurn){bobRageMode=false;ragingThisTurn=false;addLog('🐂 狂牛效果已过期','sys')}
+  isMyTurn=false;
+  addLog('你结束了回合','sys');
+  showCenterHint('等待对方操作...');
+  setTimeout(()=>{if(!gameOver)drawPhase()},600);
+}
+
+// ===== 胜负 =====
+function showResult(win){
+  const o=document.createElement('div');o.className='overlay';
+  o.innerHTML='<div class="bx"><h2 class="'+(win?'wn':'ls')+'">'+(win?'🎉 胜 利':'💀 败 北')+'</h2><p>'+(win?'对方已被击败！':'你已被击败……')+'</p><button class="btn b1" onclick="location.reload()">再 来 一 局</button></div>';
+  document.getElementById('app').appendChild(o);
+}
+
+// ===== 键盘快捷键 =====
+document.addEventListener('keydown',e=>{
+  const sel=document.getElementById('selectPhase');
+  if(sel&&sel.style.display!=='none'){
+    if(e.key===' '||e.key==='Space'){e.preventDefault();
+      if(!document.getElementById('btn1').classList.contains('hid'))step1();
+      else if(!document.getElementById('btn2').classList.contains('hid'))step2();
+    }
+    if(e.key==='Enter'&&!document.getElementById('btn3').classList.contains('hid'))startBattle();
+  }
+});
+
+// ===== 局域网联机 =====
+let netIsHost=false, netHosting=false, netName='', netPeerName='', netPaid=false, netSeed=0;
+let netMyPick=null,          // 我方给对方选的角色
+    netPeerPick=null;        // 对方给我方选的角色
+
+function py(){return window.pywebview&&window.pywebview.api}
+function netSend(o){try{py().send(JSON.stringify(o))}catch(e){}}
+function netStatus(t){const el=document.getElementById('netStatus');if(el)el.textContent=t}
+function netCharByName(n){return CHARS.find(c=>c.name===n)||CHARS[0]}
+
+function netOpenPanel(){
+  if(!py()){alert('联机功能需在打包后的 exe 或 pywebview( python main.py) 中运行');return}
+  const bn=document.getElementById('btnNet');if(bn)bn.classList.add('hid');
+  document.getElementById('btnNetBack').classList.remove('hid');
+  document.getElementById('onlinePanel').classList.remove('hid');
+  document.getElementById('htip').textContent='联 网 配 对 模 式';
+}
+function netClosePanel(){
+  const bn=document.getElementById('btnNet');if(bn)bn.classList.remove('hid');
+  document.getElementById('btnNetBack').classList.add('hid');
+  document.getElementById('onlinePanel').classList.add('hid');
+  document.getElementById('htip').textContent='点 击 按 钮 抽 卡';
+  try{py()&&py().close()}catch(e){}
+}
+
+async function netHost(){
+  const nm=(document.getElementById('netName').value||'').trim();
+  if(!nm){netStatus('请先输入昵称');return}
+  if(netHosting){
+    // 取消开放
+    try{py()&&py().close()}catch(e){}
+    netHosting=false;netIsHost=false;
+    document.getElementById('btnHost').textContent='开 放 房 间';
+    document.getElementById('btnHost').className='btn b2';
+    document.getElementById('btnScan').disabled=false;
+    netStatus('已取消开放');
+    return;
+  }
+  netName=nm;netIsHost=true;
+  document.getElementById('btnHost').disabled=true;
+  document.getElementById('btnScan').disabled=true;
+  let r=null;
+  try{r=JSON.parse(await py().host(netName))}catch(e){netStatus('开放失败');document.getElementById('btnHost').disabled=false;document.getElementById('btnScan').disabled=false;return}
+  netHosting=true;
+  document.getElementById('btnHost').textContent='取 消 开 放';
+  document.getElementById('btnHost').className='btn b1';
+  document.getElementById('btnHost').disabled=false;
+  netStatus('房间已开放 本机IP: '+r.ip+'  等待对手加入…');
+}
+
+async function netScan(){
+  const nm=(document.getElementById('netName').value||'').trim();
+  if(!nm){netStatus('请先输入昵称');return}
+  netName=nm;
+  document.getElementById('btnHost').disabled=true;
+  netStatus('正在扫描局域网…');
+  let rooms=[];
+  try{rooms=JSON.parse(await py().scan())}catch(e){}
+  if(!rooms.length){netStatus('未发现房间，请确认对方已开放');document.getElementById('btnHost').disabled=false;return}
+  const box=document.getElementById('netRooms');box.innerHTML='';
+  rooms.forEach(r=>{
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;gap:10px;align-items:center;background:rgba(196,170,100,0.1);border:1px solid #e6d8b8;border-radius:8px;padding:6px 12px';
+    d.innerHTML='<span style="font-size:13px;color:#5a3e1a;font-weight:700">'+r.room+'</span><span style="font-size:11px;color:#8a7a62">@ '+r.ip+'</span>';
+    const b=document.createElement('button');
+    b.className='btn b2';b.style.cssText='margin-left:auto;padding:3px 12px;font-size:11px;letter-spacing:1px';
+    b.textContent='加入';
+    b.onclick=async()=>{
+      try{
+        const j=JSON.parse(await py().join(r.ip,r.port));
+        if(j.ok){
+          box.innerHTML='';
+          netStatus('已连接，向对方发送加入请求…');
+          netSend({t:'hello',name:netName});
+        }else netStatus('连接失败');
+      }catch(e){netStatus('连接异常')}
+    };
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+  document.getElementById('btnHost').disabled=false;
+}
+
+// Python → JS 事件
+window.addEventListener('remote_msg',e=>netOnMsg(e.detail));
+window.addEventListener('peer_connected',e=>{
+  if(netHosting){
+    const ip=e.detail||'未知';
+    const ov=document.createElement('div');ov.className='overlay';ov.id='peerConnOv';
+    ov.innerHTML='<div class="bx" style="padding:26px 42px"><h3 style="font-size:22px;margin-bottom:12px;color:#5a3e1a">🎮 有 玩 家 加 入</h3><p style="font-size:15px;color:#7a6a5a;margin-bottom:18px">来自 '+ip+' 的玩家已连接，请前往联机设置处理</p><button class="btn b2" onclick="document.getElementById(\'peerConnOv\').remove()" style="padding:8px 28px;font-size:14px">确 定</button></div>';
+    document.getElementById('app').appendChild(ov);
+    netStatus('✅ 对手已连接 ('+ip+')');
+  }
+});
+window.addEventListener('peer_left',()=>{netStatus('对方已离开');netPeerPick=null;netMyPick=null});
+
+function netOnMsg(m){
+  if(!m)return;
+  if(m.t==='hello'){
+    netPeerName=m.name;
+    if(netIsHost){
+      const ov=document.createElement('div');ov.className='overlay';
+      ov.innerHTML='<div class="bx" style="padding:26px 42px"><h3 style="font-size:22px;margin-bottom:12px;color:#5a3e1a">来 人 挑 战</h3><p style="font-size:15px;color:#7a6a5a;margin-bottom:18px">「'+m.name+'」想和你 PK，是否接受？</p><div style="display:flex;gap:14px;justify-content:center"><button class="btn b2" id="ovYes">接 受</button><button class="btn b1" id="ovNo">拒 绝</button></div></div>';
+      document.getElementById('app').appendChild(ov);
+      document.getElementById('ovYes').onclick=()=>{
+        ov.remove();
+        netSend({t:'accept',name:netName});
+        netStatus('已接受，开始互相抽角色');
+        netStartPick();
+      };
+      document.getElementById('ovNo').onclick=()=>{ov.remove();netSend({t:'reject'});netStatus('已拒绝')};
+    }
+  }else if(m.t==='hello_ack'){
+    netPeerName=m.name;
+    netStatus('对方「'+m.name+'」已发现你，等待接受…');
+  }else if(m.t==='accept'){
+    netPeerName=m.name;
+    netStatus('对方已接受，开始互相抽角色');
+    netStartPick();
+  }else if(m.t==='reject'){
+    netStatus('对方拒绝了请求');
+  }else if(m.t==='pick'){
+    netPeerPick=m;
+    netStatus('对方已为你抽出「'+m.name+'」');
+    const p=document.querySelector('#netPickOv .p2');
+    if(p)p.textContent='对方已为你抽出「'+m.name+'」';
+    netTryStart();
+  }else if(m.t==='start'){
+    netSeed=(m&&m.seed)||0;
+    netStartPk();
+  }
+}
+
+// 互相抽角色
+function netStartPick(){
+  const ov=document.createElement('div');ov.className='overlay';ov.id='netPickOv';
+  ov.innerHTML='<div class="bx" style="padding:26px 40px"><h3 style="font-size:22px;margin-bottom:16px;color:#5a3e1a">互 相 给 对 方 选 角 色</h3>'+
+    '<p style="font-size:14px;color:#7a6a5a;margin-bottom:8px">你为对方选一个角色：</p>'+
+    '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap" id="guestCards"></div>'+
+    '<p style="font-size:13px;color:#8a7a62;margin-top:14px" class="p2">对方同时为你选…</p></div>';
+  document.getElementById('app').appendChild(ov);
+  const box=document.getElementById('guestCards');
+  CHARS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='hcard';d.style.cssText='width:62px;height:88px;flex-direction:column;justify-content:center;align-items:center;gap:4px';
+    d.innerHTML='<img src="'+c.file+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #c8b890"><div style="font-size:11px;color:#6a4a2a;font-weight:700">'+c.name+'</div>';
+    d.onclick=()=>{
+      netMyPick=c;
+      netSend({t:'pick',name:c.name,file:c.file});
+      d.style.border='2px solid #d42020';
+      box.querySelectorAll('.hcard').forEach(x=>x.style.pointerEvents='none');
+      ov.querySelector('.p2').textContent='你为对方抽出了「'+c.name+'」，等待对方…';
+      netTryStart();
+    };
+    box.appendChild(d);
+  });
+}
+
+function netTryStart(){
+  if(!netMyPick||!netPeerPick)return;
+  if(netIsHost){
+    netSend({t:'start',seed:Math.floor(Math.random()*100000)});
+  }
+  netStartPk();
+}
+
+function netStartPk(){
+  // 对方给我选的角色 -> 我方；我替对方选的角色 -> 对方
+  myChar=netCharByName(netPeerPick.name||netPeerPick.ch);
+  aiChar=netCharByName(netMyPick.name||netMyPick.ch);
+  const ov=document.getElementById('netPickOv');if(ov)ov.remove();
+  netClosePanel();
+  startBattle();
+  addLog('联机模式：对方由真实玩家操控（开发中，当前 AI 替作）','sys');
+  netIsHost=false;
+}
+</script>
+</body>
+</html>
